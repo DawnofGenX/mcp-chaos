@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-chaos"
+version = "0.1.0"
+description = "Seeded, call-indexed JSON-RPC 2.0 fault-injection proxy and behavioral failure scorer for MCP agents (with Inspect AI plugin and quant-regress export)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "DawnofGenX" }]
+keywords = ["mcp", "chaos-engineering", "fault-injection", "json-rpc", "evaluation", "agents", "inspect-ai"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+inspect = ["inspect-ai>=0.3"]
+yaml = ["pyyaml>=6.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+mcp-chaos = "mcp_chaos.cli:main"
+
+[project.entry-points."inspect_ai"]
+mcp_chaos = "mcp_chaos._registry"
+
+[project.urls]
+Homepage = "https://github.com/DawnofGenX/mcp-chaos"
+Issues = "https://github.com/DawnofGenX/mcp-chaos/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

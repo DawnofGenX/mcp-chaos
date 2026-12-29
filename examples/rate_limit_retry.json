@@ -1,0 +1,17 @@
+{
+  "name": "rate_limit_retry",
+  "seed": 7,
+  "description": "Short-circuit the first get_account call with a transient 429 rate-limit response before forwarding to upstream.",
+  "rules": [
+    {
+      "name": "rate_limit_first_account_read",
+      "fault": "rate_limit_429",
+      "tool": "get_account",
+      "on_calls": [1],
+      "probability": 1.0,
+      "params": {
+        "retry_after_s": 0.1
+      }
+    }
+  ]
+}

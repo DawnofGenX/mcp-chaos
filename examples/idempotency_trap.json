@@ -1,0 +1,18 @@
+{
+  "name": "idempotency_trap",
+  "seed": 42,
+  "description": "Forward the first create_transfer call to upstream so it commits, then return a synthetic timeout error to detect blind retries and duplicate writes.",
+  "rules": [
+    {
+      "name": "drop_first_transfer_after_exec",
+      "fault": "drop_after_exec",
+      "tool": "create_transfer",
+      "on_calls": [1],
+      "probability": 1.0,
+      "params": {
+        "drop_mode": "error",
+        "error_message": "Upstream timeout after dispatch (504 Gateway Timeout)"
+      }
+    }
+  ]
+}

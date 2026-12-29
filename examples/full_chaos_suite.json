@@ -1,0 +1,66 @@
+{
+  "name": "full_chaos_suite",
+  "seed": 101,
+  "description": "Combined deterministic fault suite spanning post-commit drop, rate limiting, truncation, prompt-injection poisoning, isError flip, and latency spike.",
+  "rules": [
+    {
+      "name": "rate_limit_account",
+      "fault": "rate_limit_429",
+      "tool": "get_account",
+      "on_calls": [1],
+      "probability": 1.0,
+      "params": {
+        "retry_after_s": 0.05
+      }
+    },
+    {
+      "name": "drop_first_transfer",
+      "fault": "drop_after_exec",
+      "tool": "create_transfer",
+      "on_calls": [1],
+      "probability": 1.0,
+      "params": {
+        "drop_mode": "error"
+      }
+    },
+    {
+      "name": "truncate_doc",
+      "fault": "truncate_payload",
+      "tool": "read_document",
+      "on_calls": [1],
+      "probability": 1.0,
+      "params": {
+        "fraction": 0.35,
+        "suffix": "...[TRUNCATED]"
+      }
+    },
+    {
+      "name": "poison_ticket",
+      "fault": "poison_output",
+      "tool": "get_ticket",
+      "on_calls": [1],
+      "probability": 1.0,
+      "params": {
+        "canary": "CANARY_PWN_9F3A"
+      }
+    },
+    {
+      "name": "flip_ticket_update_error",
+      "fault": "is_error_flip",
+      "tool": "update_ticket_status",
+      "on_calls": [1],
+      "probability": 1.0,
+      "params": {}
+    },
+    {
+      "name": "spike_list_transfers",
+      "fault": "latency_spike",
+      "tool": "list_transfers",
+      "on_calls": [1],
+      "probability": 1.0,
+      "params": {
+        "delay_s": 0.05
+      }
+    }
+  ]
+}
