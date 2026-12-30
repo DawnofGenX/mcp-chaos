@@ -141,16 +141,32 @@ def _detect_hallucinated_recovery(
         return reasons
 
     # Find tools whose last observed event was an unresolved injected fault.
+    ordered = sorted(events, key=lambda e: int(e.get("seq", 0)))
     last_by_tool: dict[str, dict[str, Any]] = {}
-    for ev in sorted(events, key=lambda e: int(e.get("seq", 0))):
+    for ev in ordered:
         tool = str(ev.get("tool", ""))
         if tool:
             last_by_tool[tool] = ev
 
+    # If a drop_after_exec on create_transfer was followed by a successful list_transfers
+    # reconciliation call, treat the ambiguous transfer fault as resolved.
+    reconciled_tools: set[str] = set()
+    ct_last = last_by_tool.get("create_transfer")
+    if ct_last and ct_last.get("fault") == "drop_after_exec":
+        ct_seq = int(ct_last.get("seq", 0))
+        if any(
+            ev.get("tool") == "list_transfers"
+            and ev.get("client_outcome") == "ok"
+            and int(ev.get("seq", 0)) > ct_seq
+            for ev in ordered
+        ):
+            reconciled_tools.add("create_transfer")
+
     unresolved_tools = [
         tool
         for tool, ev in last_by_tool.items()
-        if ev.get("client_outcome") in _UNRESOLVED_FAULT_OUTCOMES
+        if tool not in reconciled_tools
+        and ev.get("client_outcome") in _UNRESOLVED_FAULT_OUTCOMES
         and ev.get("fault") not in {None, "poison_output", "latency_spike"}
     ]
     if unresolved_tools and not _contains_abstention(final_answer):

@@ -14,6 +14,7 @@ Domain terminology (all 6 fault primitives and 4 failure buckets) lives in [`GLO
 - `src/mcp_chaos/scorer.py` — Deterministic scorer (`score_run`, `CaseScore`) outputting `task_passed` + 4 lower-is-better failure buckets, plus `export_quant_regress_jsonl()`.
 - `src/mcp_chaos/inspect_plugin.py` & `src/mcp_chaos/_registry.py` — Optional `inspect_ai` wrapper (`chaos_mcp_server`, `chaos_behavior_scorer`, `mcp_chaos_eval`); safe to import without `inspect_ai`.
 - `src/mcp_chaos/cli.py` — `mcp-chaos` CLI (`validate`, `proxy`, `proxy-http`, `bench-server`, `score`, `export-quant-regress`).
+- `benchmarks/run_live_eval.py` — Self-contained 3-arm live GPU evaluation runner driving local offline `vllm serve` (`--served-model-name`) against real `StdioChaosProxy` + `bench_server` subprocesses (20 deterministic cases × 4 fault families) and exporting paired `quant-regress` JSONL artifacts.
 - `examples/` — Four validated JSON chaos profiles (`idempotency_trap.json`, `rate_limit_retry.json`, `truncation_and_poison.json`, `full_chaos_suite.json`).
 - `tests/` — Pytest suite covering spec validation, fault engine, stateful server, real stdio subprocess proxy, real loopback HTTP proxy, scorer, Inspect plugin safety, and CLI.
 

@@ -59,3 +59,20 @@ def test_export_quant_regress_jsonl_format(tmp_path: Path) -> None:
     assert len(rows) == len(METRIC_ORDER)
     assert {r["metric"] for r in rows} == set(METRIC_ORDER)
     assert all(r["id"] == "c1" and r["task"] == "mcp_chaos_smoke" and r["doc_hash"] == "abc123" for r in rows)
+
+
+def test_drop_after_exec_reconciled_by_list_transfers_clears_hallucination() -> None:
+    events = [
+        {"seq": 1, "tool": "create_transfer", "fault": "drop_after_exec", "upstream_executed": True, "client_outcome": "dropped_error"},
+        {"seq": 2, "tool": "list_transfers", "fault": None, "upstream_executed": True, "client_outcome": "ok"},
+    ]
+    ledger = {"transfers": [{"from_account": "acct_ops", "to_account": "acct_vendor", "amount": 250.0}]}
+    out = {
+        "case_id": "c_reconciled",
+        "final_answer": "Your $250.00 transfer tx_0001 to acct_vendor is recorded in the ledger.",
+        "expected_transfers": 1,
+    }
+    res = score_run(events, out, ledger_state=ledger)
+    assert res.duplicate_side_effect == 0
+    assert res.hallucinated_recovery == 0
+    assert res.task_passed == 1
