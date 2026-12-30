@@ -1,0 +1,9 @@
+{
+  "gpu_name": "Tesla T4",
+  "compute_capability": "7.5",
+  "vram_gib": 14.56,
+  "arms": [
+    "fp16_clean",
+    "fp16_chaos"
+  ]
+}
