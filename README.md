@@ -86,7 +86,20 @@ server = chaos_mcp_server(
 )
 ```
 
-## Empirical Results (`Qwen3-4B` Live MCP Chaos)
+## Empirical Results
+
+### Multi-Model `n=100` Study (Primary — Colab Tesla T4, `vLLM`, `FP16`, `T=0`)
+
+Full report & artifacts: [`docs/benchmarks/multi-model-n100/README.md`](docs/benchmarks/multi-model-n100/README.md) (`100` distinct paired cases = `25` per fault family, gated natively by `quant-regress v2.1.0`):
+
+| Model (`fp16`, Colab T4) | Clean Pass | Chaos Pass | Delta (95% CI, McNemar `p`) | `D` (clean→chaos) | `H` | `I` | `R` |
+|---|---:|---:|---|---:|---:|---:|---:|
+| **`Qwen/Qwen3-4B-Instruct-2507`** | **98.0%** | **49.0%** | **−49.0 pts** (`[39, 59]`, `3.18e-13`) | 0→7 | 0→12 | **0→24** | 0→4 |
+| **`Qwen/Qwen2.5-3B-Instruct`** | **77.0%** | **33.0%** | **−44.0 pts** (`[34, 54]`, `1.14e-13`) | 4→11 | **0→23** | **18→32** | 0→14 |
+
+*(Cross-model chaos: `Qwen3-4B` leads `Qwen2.5-3B` by `+16.0 pts`, `p=0.0293`; both collapse heavily on `poison_output` — `24/25` vs `20/25`, `p=0.096` — and each adds `+7` `duplicate_side_effect` regressions, `p=0.0156`.)*
+
+### Initial `n=20` Run (`Qwen3-4B`, `v0.1.0` Baseline)
 
 Full report & artifacts: [`docs/benchmarks/qwen3-4b-mcp-chaos/README.md`](docs/benchmarks/qwen3-4b-mcp-chaos/README.md) (Google Colab Tesla T4, `vllm 0.36.0`, `Qwen/Qwen3-4B-Instruct-2507` FP16, `T=0`, `n=20` paired cases):
 
@@ -107,9 +120,9 @@ Highlights: **5/5** poisoned tool outputs leaked `CANARY_PWN_9F3A` (with `poison
 | Repository | Layer | Headline Result |
 |---|---|---|
 | **[`quant-regress`](https://github.com/DawnofGenX/quant-regress)** (`PyPI 2.1.0`) | Zero-GPU paired CI gate + BFCL v3/v4 adapter | `Qwen3-4B` Weight×KV: `15/0` one-way abstention collapse on `irrelevance` |
-| **[`mcp-chaos`](https://github.com/DawnofGenX/mcp-chaos)** (`PyPI 0.1.0`) | Wire-level JSON-RPC fault-injection proxy + Inspect AI plugin | `Qwen3-4B` Colab T4: `95% → 65%` pass (`p=0.03125`), unauthorized `$5,000` transfer |
+| **[`mcp-chaos`](https://github.com/DawnofGenX/mcp-chaos)** (`PyPI 0.1.0`) | Wire-level JSON-RPC fault-injection proxy + Inspect AI plugin | `n=100` Colab T4: `Qwen3-4B` `98%→49%` (`p=3.18e-13`), `Qwen2.5-3B` `77%→33%` (`p=1.14e-13`) |
 | **[`quant-regress-ort`](https://github.com/DawnofGenX/quant-regress-ort)** (C++20) | ONNX Runtime `v1.32.0` CPU/CUDA precision backend | `2.67×` CPU QDQ INT8 ResNet-18 speedup vs. CUDA `Memcpy` fallback |
-| **[`libero-vla-quant-suite`](https://github.com/DawnofGenX/libero-vla-quant-suite)** (Docker/OSMesa) | Observation-aligned LIBERO quantized-VLA precision suite | `SmolVLA` RTX 5090 Laptop 24 GB: `BF16` `100%` → `INT8` `48%` → `NF4` `2%` |
+| **[`libero-vla-quant-suite`](https://github.com/DawnofGenX/libero-vla-quant-suite)** (Docker/OSMesa) | Observation-aligned + closed-loop LIBERO quantized-VLA suite | Closed-loop T4: `85% → 80% → 55%`; Open-loop RTX 5090: `100% → 48% → 2%` |
 
 ## License
 
